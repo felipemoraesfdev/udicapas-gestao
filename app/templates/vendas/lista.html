@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Vendas{% endblock %}
+{% block conteudo %}
+<div class="topo"><div><h1>Vendas</h1><p>{{ vendas|length }} venda(s) · total <b>{{ total|brl }}</b></p></div>
+  <a class="btn rosa" href="{{ url_for('vendas.nova') }}">🛒 Nova venda</a></div>
+<div class="card">
+  <form class="filtros" method="get">
+    <div><label for="inicio">De</label><input id="inicio" type="date" name="inicio" value="{{ inicio }}"></div>
+    <div><label for="fim">Até</label><input id="fim" type="date" name="fim" value="{{ fim }}"></div>
+    <button class="btn sec" type="submit">Filtrar período</button>
+  </form>
+  <table class="tabela">
+    <tr><th>#</th><th>Data</th><th>Cliente</th><th>Vendedor</th><th>Pagamento</th><th class="num">Itens</th><th class="num">Total</th><th></th></tr>
+    {% for v in vendas %}
+    <tr><td>#{{ v.id }}</td><td>{{ v.data|datahora }}</td><td>{{ v.nome_cliente or '—' }}</td><td>{{ v.nome_vendedor }}</td>
+      <td><span class="tag">{{ v.forma_pagamento.descricao.split(' (')[0] }}</span></td><td class="num">{{ v.quantidade_itens }}</td>
+      <td class="num"><b>{{ v.total|brl }}</b></td><td class="num"><a class="btn sec peq" href="{{ url_for('vendas.comprovante', venda_id=v.id) }}">Comprovante</a></td></tr>
+    {% else %}<tr><td colspan="8" class="muted">Nenhuma venda no período.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<div class="topo">
+  <div><h1>Olá, {{ g.usuario.nome.split()[0] }} 👋</h1><p>Resumo da loja em {{ resumo.vendas_por_dia[-1][0] }}</p></div>
+  <a class="btn rosa" href="{{ url_for('vendas.nova') }}">🛒 Nova venda</a>
+</div>
+
+<div class="grade c4">
+  <div class="card kpi"><div class="rotulo">Vendas hoje</div><div class="valor">{{ resumo.vendas_hoje }}</div><div class="det">{{ resumo.faturamento_hoje|brl }} faturados</div></div>
+  <div class="card kpi rosa"><div class="rotulo">Faturamento (30 dias)</div><div class="valor">{{ resumo.faturamento_30d|brl }}</div><div class="det">{{ resumo.qtd_vendas_30d }} vendas no período</div></div>
+  <div class="card kpi verde"><div class="rotulo">Ticket médio (30 dias)</div><div class="valor">{{ resumo.ticket_medio_30d|brl }}</div><div class="det">valor médio por venda</div></div>
+  <div class="card kpi laranja"><div class="rotulo">Estoque baixo</div><div class="valor">{{ alertas|length }}</div><div class="det">produtos para repor</div></div>
+</div>
+
+<div class="grade c2" style="margin-top:18px">
+  <div class="card">
+    <h2>Faturamento — últimos 7 dias</h2>
+    {% set maximo = (resumo.vendas_por_dia|map(attribute=1)|max) or 1 %}
+    <div class="barras">
+      {% for dia, valor in resumo.vendas_por_dia %}
+      <div class="barra {{ 'hoje' if loop.last }}">
+        <span class="v">{{ (valor|round|int) if valor else '–' }}</span>
+        <div class="b" style="height: {{ (valor / maximo * 100)|round(1) }}%"></div>
+        <small>{{ dia }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Mais vendidos (30 dias)</h2>
+    {% if resumo.mais_vendidos %}
+    <ul class="ranking">
+      {% for nome, qtd in resumo.mais_vendidos %}<li><span>{{ nome }}</span><b>{{ qtd }} un.</b></li>{% endfor %}
+    </ul>
+    {% else %}<p class="muted">Nenhuma venda nos últimos 30 dias.</p>{% endif %}
+  </div>
+</div>
+
+<div class="grade c2" style="margin-top:18px">
+  <div class="card">
+    <h2>Últimas vendas</h2>
+    <table class="tabela">
+      <tr><th>#</th><th>Data</th><th>Cliente</th><th>Pagamento</th><th class="num">Total</th></tr>
+      {% for v in ultimas_vendas %}
+      <tr><td><a href="{{ url_for('vendas.comprovante', venda_id=v.id) }}">#{{ v.id }}</a></td><td>{{ v.data|datahora }}</td>
+        <td>{{ v.nome_cliente or '—' }}</td><td><span class="tag">{{ v.forma_pagamento.descricao.split(' (')[0] }}</span></td><td class="num">{{ v.total|brl }}</td></tr>
+      {% else %}<tr><td colspan="5" class="muted">Nenhuma venda registrada.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>⚠️ Repor estoque</h2>
+    {% if alertas %}
+    <table class="tabela">
+      {% for p in alertas[:6] %}
+      <tr><td>{{ p.nome }}<div class="muted">{{ p.modelo_compativel }}</div></td>
+        <td class="num"><span class="tag {{ 'zero' if p.quantidade == 0 else 'baixo' }}">{{ p.quantidade }} / mín. {{ p.estoque_minimo }}</span></td></tr>
+      {% endfor %}
+    </table>
+    {% if g.usuario.eh_gerente() %}<div class="acoes"><a class="btn sec peq" href="{{ url_for('estoque.inicio') }}">Ir para o estoque →</a></div>{% endif %}
+    {% else %}<p class="muted">Tudo certo! Nenhum produto abaixo do mínimo.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

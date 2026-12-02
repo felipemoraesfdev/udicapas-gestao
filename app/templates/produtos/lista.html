@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Produtos{% endblock %}
+{% block conteudo %}
+<div class="topo">
+  <div><h1>Produtos</h1><p>{{ produtos|length }} produto(s) encontrado(s)</p></div>
+  {% if g.usuario.eh_gerente() %}<a class="btn" href="{{ url_for('produtos.novo') }}">＋ Novo produto</a>{% endif %}
+</div>
+<div class="card">
+  <form class="filtros" method="get">
+    <div class="busca"><label for="q">Buscar por nome, modelo do celular ou SKU</label>
+      <input id="q" name="q" value="{{ termo }}" placeholder="Ex.: iPhone 15, película, CAP-A54"></div>
+    <div><label for="categoria">Categoria</label>
+      <select id="categoria" name="categoria"><option value="">Todas</option>
+        {% for c in categorias %}<option value="{{ c.value }}" {{ 'selected' if categoria == c.value }}>{{ c.value }}</option>{% endfor %}
+      </select></div>
+    <label class="check"><input type="checkbox" name="disponiveis" value="1" {{ 'checked' if disponiveis }}> Só com estoque</label>
+    <button class="btn sec" type="submit">🔎 Filtrar</button>
+    {% if termo or categoria or disponiveis %}<a class="btn sec" href="{{ url_for('produtos.listar') }}">Limpar</a>{% endif %}
+  </form>
+  <table class="tabela">
+    <tr><th>Produto</th><th>Categoria</th><th>Compatível com</th><th class="num">Preço</th><th class="num">Estoque</th>{% if g.usuario.eh_gerente() %}<th></th>{% endif %}</tr>
+    {% for p in produtos %}
+    <tr>
+      <td><b>{{ p.nome }}</b><div class="muted">{{ p.sku }}</div></td>
+      <td><span class="tag">{{ p.categoria.value }}</span></td>
+      <td>{{ p.modelo_compativel or '—' }}</td>
+      <td class="num">{{ p.preco_venda|brl }}{% if g.usuario.eh_gerente() %}<div class="muted">margem {{ p.margem_lucro() }}%</div>{% endif %}</td>
+      <td class="num"><span class="tag {{ 'zero' if p.quantidade == 0 else ('baixo' if p.esta_com_estoque_baixo() else 'ok') }}">{{ p.quantidade }} un.</span></td>
+      {% if g.usuario.eh_gerente() %}
+      <td class="num">
+        <a class="btn sec peq" href="{{ url_for('produtos.editar', produto_id=p.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('produtos.remover', produto_id=p.id) }}" style="display:inline" onsubmit="return confirm('Remover este produto do catálogo?')">
+          <button class="btn perigo peq" type="submit">Remover</button></form>
+      </td>{% endif %}
+    </tr>
+    {% else %}<tr><td colspan="6" class="muted">Nenhum produto encontrado com esses filtros.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}UdiCapas Gestão{% endblock %} · UdiCapas</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% block corpo %}
+<div class="app">
+  <aside class="sidebar">
+    <div class="marca">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="Logo UdiCapas">
+      <div><strong>UdiCapas</strong><small>Gestão de loja</small></div>
+    </div>
+    {% set ep = request.endpoint or '' %}
+    <a class="nav {{ 'ativo' if ep.startswith('dashboard') }}" href="{{ url_for('dashboard.inicio') }}"><span class="ico">📊</span> Painel</a>
+    <a class="nav {{ 'ativo' if ep == 'vendas.nova' }}" href="{{ url_for('vendas.nova') }}"><span class="ico">🛒</span> Nova venda</a>
+    <a class="nav {{ 'ativo' if ep in ('vendas.listar', 'vendas.comprovante') }}" href="{{ url_for('vendas.listar') }}"><span class="ico">🧾</span> Vendas</a>
+    <a class="nav {{ 'ativo' if ep.startswith('produtos') }}" href="{{ url_for('produtos.listar') }}"><span class="ico">📱</span> Produtos</a>
+    {% if g.usuario.eh_gerente() %}
+    <a class="nav {{ 'ativo' if ep.startswith('estoque') }}" href="{{ url_for('estoque.inicio') }}"><span class="ico">📦</span> Estoque
+      {% if qtd_alertas %}<span class="badge-alerta" title="Produtos com estoque baixo">{{ qtd_alertas }}</span>{% endif %}</a>
+    {% endif %}
+    <a class="nav {{ 'ativo' if ep.startswith('clientes') }}" href="{{ url_for('clientes.listar') }}"><span class="ico">👥</span> Clientes</a>
+    <div class="rodape">
+      <b>{{ g.usuario.nome }}</b>{{ g.usuario.perfil.value }} · <a href="{{ url_for('auth.logout') }}">Sair</a>
+    </div>
+  </aside>
+  <main class="conteudo">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in mensagens %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

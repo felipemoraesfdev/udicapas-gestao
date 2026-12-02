@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block corpo %}
+<div class="login-pagina">
+  <section class="login-arte">
+    <div class="marca" style="padding:0"><img src="{{ url_for('static', filename='img/logo.svg') }}" width="46" alt=""><div><strong style="font-size:22px">UdiCapas</strong><small style="color:#DDD6FE">Gestão de loja</small></div></div>
+    <div>
+      <h1>Estoque e vendas da loja na palma da mão.</h1>
+      <p>Capinhas, películas, smartwatches e acessórios: saiba o que tem, o que acabou e o que mais vende.</p>
+    </div>
+    <small style="color:#A78BFA">Projeto de PDS · BSI · UFU</small>
+  </section>
+  <section class="login-form">
+    <div class="card">
+      <h2 style="font-size:22px">Entrar</h2>
+      <p class="muted" style="margin:4px 0 20px">Acesso restrito aos funcionários da loja.</p>
+      {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in mensagens %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      <form method="post">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" value="{{ email or '' }}" required autofocus>
+        <div style="height:12px"></div>
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" required>
+        <button class="btn" style="width:100%;justify-content:center;margin-top:18px" type="submit">Entrar</button>
+      </form>
+      <div class="dica"><b>Demonstração:</b> gerente@udicapas.com · vendedor@udicapas.com<br>senha: <code>udicapas123</code></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

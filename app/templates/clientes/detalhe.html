@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}{{ cliente.nome }}{% endblock %}
+{% block conteudo %}
+<div class="topo"><div><h1>{{ cliente.nome }}</h1><p>{{ cliente.telefone_formatado or 'sem telefone' }} · {{ cliente.email or 'sem e-mail' }}</p></div>
+  <a class="btn sec" href="{{ url_for('clientes.editar', cliente_id=cliente.id) }}">✏️ Editar</a></div>
+<div class="grade c4">
+  <div class="card kpi"><div class="rotulo">Compras</div><div class="valor">{{ compras|length }}</div></div>
+  <div class="card kpi rosa"><div class="rotulo">Total gasto</div><div class="valor">{{ total_gasto|brl }}</div></div>
+  <div class="card kpi verde"><div class="rotulo">Última compra</div><div class="valor" style="font-size:18px">{{ compras[0].data|datahora if compras else '—' }}</div></div>
+  <div class="card kpi laranja"><div class="rotulo">Observações</div><div class="det" style="font-size:14px;margin-top:8px">{{ cliente.observacoes or '—' }}</div></div>
+</div>
+<div class="card" style="margin-top:18px">
+  <h2>Histórico de compras</h2>
+  <table class="tabela">
+    <tr><th>#</th><th>Data</th><th>Itens</th><th class="num">Total</th><th></th></tr>
+    {% for v in compras %}
+    <tr><td>#{{ v.id }}</td><td>{{ v.data|datahora }}</td><td>{{ v.itens|map(attribute='nome_produto')|join(', ') }}</td><td class="num">{{ v.total|brl }}</td>
+      <td class="num"><a class="btn sec peq" href="{{ url_for('vendas.comprovante', venda_id=v.id) }}">Comprovante</a></td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Este cliente ainda não comprou.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}
